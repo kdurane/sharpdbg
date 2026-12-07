@@ -70,4 +70,12 @@ public class MyLambdaClass
 		};
 		return outerLambda(10);
 	}
+
+	public static int SameLineLambdaMethod()
+	{
+		var codes = new[] { "a", "b", "c" };
+		var code = "b";
+		var matches = codes.Where(x => x == code).ToList(); // same-line-lambda
+		return matches.Count;
+	}
 }

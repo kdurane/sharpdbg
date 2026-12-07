@@ -64,6 +64,18 @@ public partial class ModuleMetadataReader
 
 		if (covering.Count == 1) return NewResolvedBreakpoint(covering[0].Token, covering[0].CoveringSp!.Value, docPath);
 
+		// A breakpoint on a line, with no column, binds to the first statement starting on it, as Visual Studio and Rider do: on
+		// 'var match = codes.Where(x => x == code).ToList();' that is the statement, not the lambda's body (which would stop once per
+		// item). A column inside the lambda binds to the lambda (below). A line in a multi-line lambda's body is not affected: the
+		// enclosing method's covering SP starts on an earlier line, so only the lambda's starts on the requested line
+		if (column is null)
+		{
+			var firstOnLine = covering
+				.Where(c => c.CoveringSp!.Value.StartLine == line)
+				.MinBy(c => c.CoveringSp!.Value.Start());
+			if (firstOnLine is not null) return NewResolvedBreakpoint(firstOnLine.Token, firstOnLine.CoveringSp!.Value, docPath);
+		}
+
 		// Keep only the candidates whose covering SP starts latest — i.e. whose SP most
 		// specifically matches the target line from above or at.  This naturally picks the
 		// innermost lambda when the enclosing method only covers the line via a large

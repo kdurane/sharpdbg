@@ -40,6 +40,7 @@ public static class Program
 			myLambdaClass.VariableShadowingMethod();
 			MyLambdaClass.CapturedParameterMethod(5);
 			MyLambdaClass.NestedCapturedParameterMethod(3);
+			MyLambdaClass.SameLineLambdaMethod();
 			SomeFolder.SameFileName.Test();
 			SameFileName.Test();
 			DebuggerDisplayFormatting.Test();
